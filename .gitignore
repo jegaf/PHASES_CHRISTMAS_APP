@@ -1,0 +1,23 @@
+node_modules/
+dist/
+engine/.venv/
+engine/build/
+engine/dist/
+__pycache__/
+*.pyc
+
+# Executables and packaged applications
+*.exe
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Build and distribution
+dist/
+build/
+node_modules/
+engine/.venv/
+engine/build/
+engine/dist/

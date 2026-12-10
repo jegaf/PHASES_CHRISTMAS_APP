@@ -1,0 +1,40 @@
+{
+  "name": "phases-christmas-app",
+  "productName": "PHASES CHRISTMAS APP",
+  "version": "2.1.0",
+  "description": "PHASES CHRISTMAS APP",
+  "author": "PHASES Electrical Contractor Corporation",
+  "main": "main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test:engine": "cd engine && .venv\\Scripts\\python.exe -m unittest discover -s tests",
+    "test:app": "node tests/run_e2e.js",
+    "build:engine": "cd engine && .venv\\Scripts\\python.exe -m PyInstaller --noconfirm --clean phases_bingo_engine.spec",
+    "build:app": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "music-metadata": "11.10.3"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.phases.christmasapp",
+    "productName": "PHASES CHRISTMAS APP",
+    "executableName": "PHASES_CHRISTMAS_APP",
+    "copyright": "PHASES Electrical Contractor Corporation",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main/**/*", "renderer/**/*", "shared/**/*", "build/icon.png", "package.json"],
+    "extraResources": [{ "from": "engine/dist/phases_bingo_engine", "to": "engine", "filter": ["**/*"] }],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "target": [{ "target": "dir", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "portable": { "artifactName": "PHASES_CHRISTMAS_APP.exe" }
+  }
+}
