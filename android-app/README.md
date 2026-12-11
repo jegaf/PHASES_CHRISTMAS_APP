@@ -16,6 +16,19 @@ The Android version is the same app as the Windows version. It is not a rewrite.
 | Native helpers | `PhasesNativePlugin.java`: file picker, Download/PHASES, media import, crash-safe JSON files, external display |
 | Stage on an external screen | `StagePresentation.java` (Android Presentation API) |
 
+### Python packages in the APK
+
+The APK does **not** use `engine/requirements.txt`. Its Python packages are pinned in the `chaquopy { pip { … } }` block of `android/app/build.gradle`: reportlab 4.5.1, Pillow 11.0.0 and openpyxl 3.1.5.
+
+Two packages from the Windows engine are left out on purpose:
+
+| Package | Used on Windows for | Why the APK leaves it out |
+|---|---|---|
+| `pypdfium2` | The on-screen card and page previews (`pdf_to_png_b64` in `engine_server.py`) | `android_bridge.py` replaces that function with Android's own PDF renderer (`PdfRaster.java`), so `pypdfium2` is never imported on Android. |
+| `pypdf` | Engine tests only (`engine/tests/`, listed in `engine/requirements-dev.txt`) | No app code imports it, and the tests are not copied into the APK. It is also left out of the Windows exe. |
+
+If engine code that runs on Android ever imports a new package, add it to the `pip` block in `build.gradle` as well as to `engine/requirements.txt`.
+
 ## Building the APK
 
 ```

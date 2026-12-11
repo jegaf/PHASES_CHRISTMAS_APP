@@ -1,6 +1,6 @@
 # Bingo card engine (runs hidden inside PHASES CHRISTMAS APP)
+# Runtime packages only. Test and build tools (pypdf, PyInstaller) are in requirements-dev.txt.
 reportlab>=4.0
 Pillow>=10.0
 pypdfium2>=4.0
 openpyxl>=3.1
-pypdf>=5.0
