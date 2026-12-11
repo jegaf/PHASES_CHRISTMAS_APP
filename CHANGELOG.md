@@ -1,5 +1,33 @@
 # Changelog – PHASES CHRISTMAS APP
 
+## 2.2.0 – 2026-12-11
+### New: Bingo Blackout results & prize analytics (Windows and Android)
+- **Results & analytics** screen.
+  - After a round, every pattern is checked on every participating card against the actual called numbers. The cards come from the open card project.
+  - It shows each pattern's count, completion % and prize, and the prizes actually awarded under the one-prize-per-card (highest) rule. Prize summary tiles, two bar charts, a card lookup and a comparison with the prizes recorded during the game are included.
+  - The participating-card ranges are the denominator for every %. The prize budget and event name are optional.
+  - Sort the pattern table by most or fewest cards, completion % or prize.
+- **Validation status** PASSED / WARNING / FAILED, with the details of every check (first Full Blackout, calls after it, double counting, eligibility, highest-prize-only, reconciliation, budget, recorded prizes). The Python engine **recomputes every result independently**, and any difference makes the status FAILED. Patterns without a prize amount are marked REVIEW, never guessed.
+- **Export results:**
+  - PDF report;
+  - Excel workbook with the sheets Game Summary, Pattern Statistics, Individual Card Results, Prize Awards and Called Numbers;
+  - CSV of the raw pattern-completion data;
+  - a game file (.json) that moves a round between PC and Android, with identical results on both.
+- Bingo Blackout sidebar reorganised:
+  - **BINGO BLACKOUT:** Generate cards, Patterns & prizes, Game control / called numbers, Results & analytics, Export results.
+  - **MORE:** Rules, Game history.
+  - **PRINTED CARDS:** Design editor, Preview cards, Print cards (PDF), Card settings.
+
+### Changed
+- **Two Lines** is now two separate patterns: **Two Horizontal Lines** (₱500, any two rows) and **Two Vertical Lines** (₱500, any two columns). A row plus a column, or any line plus a diagonal, completes neither. They are checked separately everywhere: live card check, prize assignment, results, reports, stage. Saved events are updated automatically: both new patterns take over the old Two Lines prize and on/off switch. Nothing else changes.
+- **Patterns & prizes** (and the stage patterns board) list the patterns from the highest prize to the lowest, re-sorted whenever a prize changes. Equal prizes stay together in the standard order.
+- Android: the APK now also includes the results module (openpyxl for Excel) and can open game files.
+- **Paper sizes:** long bond paper is now **8.5 × 13 in** (215.9 × 330.2 mm) and short bond paper **8.5 × 11 in** (215.9 × 279.4 mm), up from 8 in wide. With 4 cards per page each card is 107.95 × 165.1 mm (long) or 107.95 × 139.7 mm (short). A4 is unchanged. Projects already set to long or short bond print on the new sizes automatically.
+- `build.bat` no longer deletes the whole `dist` folder, only the Windows files it rebuilds.
+
+### Unchanged
+Card generation, the card engine, the game-ending condition (first verified Full Blackout), the live calling rules, every other pattern and every prize amount.
+
 ## 2.1.0 – 2026-12-10
 ### Bingo Cards – Export PDF
 - New **Paper size** setting: A4 (default), Long bond paper (8 × 13 in) and Short bond paper (8 × 11 in). The PDF pages use the selected paper size.

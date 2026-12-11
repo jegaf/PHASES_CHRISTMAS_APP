@@ -1,19 +1,20 @@
-# PHASES CHRISTMAS APP 2.0
+# PHASES CHRISTMAS APP 2.2
 
-One Windows app for the PHASES Electrical Contractor Corporation Christmas party. It works fully offline and has three parts:
+One app for the PHASES Electrical Contractor Corporation Christmas party, for **Windows PCs and Android phones/tablets**. It works fully offline and has three parts:
 
 | Main-menu tile | What it does |
 |---|---|
 | **Media Player** | The DJ console, music/video library, history, dashboard and settings. Unchanged from PHASES Christmas Party 1.4.1. |
-| **Bingo Blackout** | The live game: coordinator, patterns and prizes, rules, game history and the stage screen. Unchanged from 1.4.1. |
+| **Bingo Blackout** | The live game (game control / called numbers, patterns and prizes, rules, game history, stage screen) and, new in 2.2, **Results & analytics** and **Export results** after each round. |
 | **Bingo Cards** | The former *PHASES Bingo Generator*, now built in. It generates up to 400 unique cards and checks them for duplicates. It also has a design editor, card preview, PDF export on A4, long bond or short bond paper (four cards per page) and card projects. |
 
-The Bingo Cards screens are inside the **Bingo Blackout** section, under the sidebar heading **PRINTED CARDS**:
-- Generate cards
-- Design editor
-- Preview cards
-- Export PDF
-- Card settings
+The Bingo Blackout sidebar:
+
+| Heading | Screens |
+|---|---|
+| **BINGO BLACKOUT** | Generate cards · Patterns & prizes · Game control / called numbers · Results & analytics · Export results |
+| **MORE** | Rules · Game history |
+| **PRINTED CARDS** | Design editor · Preview cards · Print cards (PDF) · Card settings |
 
 ---
 
@@ -23,12 +24,21 @@ The app needs no installation and no internet connection. Choose **one** of thes
 
 * **`PHASES_CHRISTMAS_APP.exe`** is a single file. Copy it anywhere and double-click it.
   - Each start takes about 8–10 seconds, because the file first unpacks itself to a temporary folder.
-* **`PHASES_CHRISTMAS_APP-2.1.0-win-x64.zip`** is the folder version. It starts in under a second, so it is recommended for the party PC.
+* **`PHASES_CHRISTMAS_APP-2.2.0-win-x64.zip`** is the folder version. It starts in under a second, so it is recommended for the party PC.
   1. Unzip it, for example to `C:\PHASES_CHRISTMAS_APP\`.
   2. Double-click `PHASES_CHRISTMAS_APP.exe` inside the folder.
   3. Optional: right-click the exe and choose **Show more options → Send to → Desktop (create shortcut)**.
 
 If Windows SmartScreen says *"Windows protected your PC"*, click **More info → Run anyway**. The app is not code-signed.
+
+### Android (phone or tablet)
+* File: **`PHASES_CHRISTMAS_APP-2.2.0-android.apk`**. Needs Android 10 or newer on a 64-bit device. A 10-inch tablet in landscape is the best fit; on a phone the screens are shown scaled down.
+* Copy the APK to the device (USB cable, Google Drive or a messaging app), open it, and allow **Install unknown apps** when Android asks. Installing 2.2.0 over 2.1.0 keeps the data on the device.
+* It is the same app: the same screens, Bingo rules, card engine and results calculation as on Windows. Differences:
+  - Music and videos are picked with Android's file picker (files or a whole folder) and copied into the app.
+  - Exported files (card PDFs, results reports, game files) are saved in **Download/PHASES** on the device.
+  - The stage appears full screen on the device, or on an external screen (HDMI / USB-C / wireless display) when one is connected.
+* The APK has a test (debug) signature. It installs directly but cannot be published on the Play Store as it is.
 
 ### Your existing data is kept
 
@@ -40,6 +50,13 @@ If Windows SmartScreen says *"Windows protected your PC"*, click **More info →
 * Card projects from Bingo Generator 1.0 and 1.1 (`.phbingo`) open with all their cards.
 * Design templates (`.phdesign`) from those versions load as well.
 * The old stand-alone apps are not needed any more, but they still work if you keep them.
+
+### Updating from 2.1 to 2.2 (data migration)
+Nothing needs to be done by hand. The first time 2.2 starts it updates the saved Bingo Blackout settings once:
+* The old **Two Lines** pattern becomes **Two Horizontal Lines** and **Two Vertical Lines**. Both get the prize Two Lines had (₱500), and its on/off setting.
+* Every other pattern, every prize amount, the rules, the game history and the current round are kept unchanged. The previous file is kept as `bingo_state.json.bak` in the data folder.
+* Card projects and the card engine data are not changed.
+* Rounds saved with 2.1 can still be analysed in Results & analytics. A prize recorded then as "Two Lines" counts as matching either two-line pattern.
 
 ---
 
@@ -98,14 +115,14 @@ On the preview:
   - **Find all winning cards** lists every card that has a complete Blackout.
 
 ### Export PDF
-* **Paper size:** A4 (210 × 297 mm, the default), Long bond paper (8 × 13 in, 203.2 × 330.2 mm) or Short bond paper (8 × 11 in, 203.2 × 279.4 mm). Pages are portrait, with **4 cards per page (2 × 2)** or **1 card per page**.
+* **Paper size:** A4 (210 × 297 mm, the default), Long bond paper (8.5 × 13 in, 215.9 × 330.2 mm) or Short bond paper (8.5 × 11 in, 215.9 × 279.4 mm). Pages are portrait, with **4 cards per page (2 × 2)** or **1 card per page**.
 * **The card size follows the paper.** The cards share the sheet equally and are centred, so they are as large as possible. With 0 mm margins and spacing (the default) each card is:
 
   | Paper | Each card (4 per page) |
   |---|---|
   | A4 | 105 × 148.5 mm (A6, the same as before) |
-  | Long bond | 101.6 × 165.1 mm |
-  | Short bond | 101.6 × 139.7 mm |
+  | Long bond | 107.95 × 165.1 mm |
+  | Short bond | 107.95 × 139.7 mm |
 
   Margins and spacing make the cards smaller by the same amount. You can also turn the cutting guides on or off.
 * **The design adapts automatically.** You design the card once in the Design editor, at A6 size. When printing on other paper, the header, logo, grid, Name and Pattern fields, footer and borders are moved and resized to fill the new card in the same proportions. Text sizes, logos and lines scale by the smaller of the width and height change, so nothing is stretched, distorted or pushed outside the card. On long bond the cells become a little taller; on short bond everything is slightly smaller.
@@ -120,9 +137,72 @@ On the preview:
 * The data folder location, with an **Open folder** button.
 * Recent projects.
 
+### Patterns & prizes
+* The list is shown **highest prize first**. Patterns with the same prize stay together in the standard order (for example Letter S, Letter E, Flipped S at ₱2,000; Two Horizontal Lines before Two Vertical Lines at ₱500). Patterns without an amount go last.
+* When you change a prize the list re-sorts by itself. The stage screen's patterns board uses the same order.
+* **Two Horizontal Lines (₱500):** any two complete rows. **Two Vertical Lines (₱500):** any two complete columns. A row plus a column, or any line plus a diagonal, completes neither. Three rows still count as Two Horizontal Lines.
+
 ---
 
-## 3. Source code and how it fits together
+## 3. Bingo Blackout results & prize analytics (new in 2.2)
+
+After a round (one continuous round that ends on the first verified Full Blackout), open **Bingo Blackout → Results & analytics**. The app checks **every pattern on every participating card** against the numbers that were actually called. Nothing is typed in by hand.
+
+### Setting up the results
+1. **Round / called numbers:** the round in progress or a saved round. You can also choose *Enter the called numbers by hand* (in calling order) or a game file from another device.
+2. **Cards:** the card project open in Bingo Cards. Open the project whose cards were printed and played.
+3. **Participating cards:** the card numbers that were given out, e.g. `1-350` or `1-300, 321-340`. Leave it empty if all cards were used. This number is the denominator of every percentage.
+4. **Prize budget** (optional) and **Event name** appear in the reports.
+
+### What you see
+* **Status:**
+  - **PASSED**: all results verified.
+  - **WARNING**: the results are computed, but something needs checking.
+  - **FAILED**: the results cannot be relied on. Nothing is shown as if it were a result.
+
+  **PROVISIONAL** means no card has a Full Blackout yet.
+* **Prize summary tiles:** total prize liability, prizes awarded, winning cards, highest prize, participating cards, numbers called, the first Full Blackout (call number and card number), and the remaining budget if a budget is set.
+* **Pattern statistics:** for every pattern, the cards that completed it, *Completion % = cards that completed it ÷ participating cards × 100*, the prize, the prizes actually awarded and their total. Patterns nobody completed are listed with 0 and 0%. The table can be sorted by most or fewest cards, highest completion % or highest prize.
+* **Charts:** cards completing each pattern (with %), and the prize money awarded per pattern.
+* **Card lookup:** type a card number to see its numbers, every pattern it completed (with the call number), and its prize.
+* **Prize awards:** every winning card with its single prize, plus a comparison with the prizes recorded during the game (*Check card & assign prize*).
+* **Validation:** every check the app ran (see below).
+
+### Two different calculations
+1. **Pattern completion statistics** count every pattern each card completed. A card that has a Letter E also has lines, so it is counted under each of those patterns, but only once per pattern.
+2. **Prize awards** follow the event rule of **one prize per card, the highest**.
+   - Among equal prize amounts, the pattern that needs more numbers wins, then the standard pattern order. This is the same rule the live *Check card & assign prize* uses.
+   - The total prize liability is the sum of these single prizes. The tie-breaking text in Rules (two players on the same call) is shown to players but does not change the amounts.
+
+### Checks before a report is final
+The app checks:
+* that the called numbers are valid (1–75, no repeats);
+* that the participating cards are valid 75-ball cards with no duplicates;
+* every pattern against every card;
+* the first Full Blackout, including whether any numbers were called after it;
+* that the declared Blackout card matches;
+* that nothing is counted twice;
+* prize eligibility and the highest-prize-only rule;
+* that the total equals the sum of the individual prizes and of the per-pattern totals;
+* the budget;
+* the prizes recorded during the game.
+
+Then the Python card engine recomputes everything a second time with separate code, and any difference makes the status FAILED.
+
+If a completed pattern has no prize amount (e.g. `₱_____`), that card is marked **REVIEW**. The app does not guess its prize.
+
+### Export results
+**Bingo Blackout → Export results:**
+* **PDF report:** printable final report with the game summary, pattern statistics, charts, prize distribution, winning cards, validation and called numbers.
+* **Excel (.xlsx):** worksheets *Game Summary, Pattern Statistics, Individual Card Results* (one row per card number, with its numbers and the call each pattern was completed on), *Prize Awards* and *Called Numbers*.
+* **CSV:** raw pattern-completion data, one row per card.
+* **Game file (.json):** everything needed to redo the analysis on another device: all card numbers, the called numbers, patterns & prizes and the recorded prizes. Open it on the other device (Export results → *Open a game file*); Windows and Android give identical results.
+
+On Windows you choose where to save. On Android the files go to **Download/PHASES**.
+
+---
+
+## 4. Source code and how it fits together
 
 ```
 PHASES_CHRISTMAS_APP/
@@ -132,15 +212,19 @@ PHASES_CHRISTMAS_APP/
 │  ├─ bingo.js player.js library.js store.js preload.js   ← unchanged from 1.4.1
 ├─ renderer/             screens
 │  ├─ control.html/.js/.css   control window (Christmas 1.4.1 + menu tile, sidebar group, contrast fixes)
-│  ├─ cards.js / cards.css    the five Bingo Cards screens (new)
+│  ├─ cards.js / cards.css    the Bingo Cards screens
+│  ├─ results.js / results.css   Results & analytics and Export results (2.2)
 │  └─ stage.*                  audience screen (only the window title changed)
-├─ shared/               Bingo Blackout rules etc. – unchanged from 1.4.1
+├─ shared/               Bingo Blackout rules (bingoRules.js) and round results (bingoResults.js) – used by Windows and Android
 ├─ engine/               Bingo Cards engine = the tested Python code of PHASES Bingo Generator 1.1
-│  ├─ phases_bingo/      card generation, validation, design, renderer, PDF/CSV export, projects
+│  ├─ phases_bingo/      card generation, validation, design, renderer, PDF/CSV export, projects,
+│  │                     results.py = independent results check + PDF/Excel/CSV round reports (2.2)
 │  ├─ engine_server.py   command server used by the app (no window; started hidden)
-│  ├─ tests/             77 automatic tests (incl. reopening a v1.0 project)
+│  ├─ tests/             86 automatic tests (incl. reopening a v1.0 project and the results module)
 │  └─ phases_bingo_engine.spec   PyInstaller recipe
-├─ tests/run_e2e.js      end-to-end test that drives the real app (69 checks)
+├─ tests/run_e2e.js      end-to-end test that drives the real app (84 checks)
+├─ tests/results_test.js calculation tests for the round results (hand-worked cases + 400-card round)
+├─ android-app/          Android version (see android-app/README.md)
 ├─ build/icon.png/.ico   app icon
 ├─ build.bat             builds everything
 └─ package.json          version, product name, electron-builder settings
@@ -169,11 +253,14 @@ The results are saved in `dist\`.
 
 To run from source without building, first create the Python environment (step 1 of `build.bat`), then run `npm start`.
 
+`build.bat` only replaces the Windows files in `dist\` (other files there, such as the APK, are kept). The Android APK is built with `android-app\build-apk.bat`. See `android-app\README.md`.
+
 ### Tests
 | Command | What it checks |
 |---|---|
-| `npm run test:engine` | The 77 engine tests: generation, uniqueness, validation, PDF size and pages on A4, long and short bond paper, design scaling, fonts, design, Name/Pattern fields, FREE image, projects, templates, v1.0 compatibility. |
-| `node tests\run_e2e.js` | Starts the real app with temporary data folders and makes **69 checks**: Christmas screens, live game, 400 cards, design editor, logo upload, PDF on all three paper sizes, old projects, name, contrast audit and clean exit. |
+| `node tests\results_test.js` | **26 calculation checks** for the round results. They include the seven two-line scenarios worked out by hand, three hand-made cards with known counts and prizes, and the invalid-input cases. They also play a 400-card round, compared with a simple row/column count and with the Python engine's independent recomputation, plus a check that the engine catches a deliberately wrong total. |
+| `npm run test:engine` | The 86 engine tests (77 card-engine tests + 9 results tests): generation, uniqueness, validation, PDF size and pages on A4, long and short bond paper, design scaling, fonts, design, Name/Pattern fields, FREE image, projects, templates, v1.0 compatibility. |
+| `node tests\run_e2e.js` | Starts the real app with temporary data folders and makes **84 checks**. They cover the Christmas screens, live game, 400 cards, design editor, logo upload, PDF on all three paper sizes, old projects and the name. They also cover the 2.2 additions: Two Lines split, prize order, a full round with results, exports and the game-file round trip. Finally, a contrast audit and a clean exit. |
 | `node tests\run_e2e.js --exe dist\PHASES_CHRISTMAS_APP.exe` | The same checks on a built exe. |
 
 The end-to-end test never writes to your real data folders. It checks before and after that they are unchanged.

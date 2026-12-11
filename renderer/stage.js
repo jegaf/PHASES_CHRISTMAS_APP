@@ -119,14 +119,15 @@ function bingoHtml() {
   return html;
 }
 
-/* The patterns board: the original card style, grouped, sized so all patterns fit one 16:9 projector screen. */
+/* The patterns board: the original card style, sorted by prize, sized so all patterns fit one 16:9 projector screen. */
 function patternsHtml(b) {
   const g = b.current; const fil = b.config.showFilipino;
   const list = b.config.patterns.filter((p) => p.enabled);
   const card = (p) => `<div class="c ${g && g.status !== 'ENDED' && (g.continuous ? p.id === 'b' : g.patternId === p.id) ? 'cur' : ''}">${mini(p.kind)}
     <div class="ct"><div class="t">${esc(p.name)}</div><div class="p">🎁 ${esc(p.prizeName)}${p.prizeDescription ? ' — ' + esc(p.prizeDescription) : ''}</div>
     <div class="f">${esc(p.description)}</div>${fil ? `<div class="f i">${esc(p.descriptionFil)}</div>` : ''}</div></div>`;
-  const groups = BingoRules.GROUPS.map(([k, label]) => ({ k, label, items: list.filter((p) => (p.group || 'BASIC') === k) })).filter((x) => x.items.length);
+  // One block, highest prize first (equal prizes together, standard order).
+  const groups = [{ k: 'ALL', label: 'Highest prize first', items: BingoRules.byPrize(list) }];
   // Pack the groups into rows of 4 columns (e.g. Special + Grand prize share the last row). Every card gets the same size.
   const COLS = 4; const rows = []; let row = null;
   for (const x of groups) {

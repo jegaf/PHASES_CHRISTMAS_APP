@@ -519,6 +519,8 @@ const Cards = (() => {
         <p class="mute small">The card size follows the paper: the design is scaled to fill each card, and text and logos keep their shape. Printing tip: load the same paper size in the printer and print at 100 % / “Actual size”, not “Fit to page”.</p></div></div></div>`;
   }
   function fmtMm(v) { return String(Math.round(Number(v) * 10) / 10); }
+  // card size: up to 2 decimals (107.95), at least 1 (105.0)
+  function mm2(v) { const s = Number(v).toFixed(2); return s.endsWith('0') ? s.slice(0, -1) : s; }
   function pagesText() { const cpp = C.st.print.cards_per_page; return `${C.st.expectedPages} <span class="mute small">(${cpp} card${cpp > 1 ? 's' : ''} per page)</span>`; }
   function layoutText() {
     const l = C.st.layout;
@@ -526,7 +528,7 @@ const Cards = (() => {
     const grid = l.cols === 2 ? '4 cards (2 × 2)' : '1 card';
     return `<table class="cb-kv cb-laykv"><tr><td>Paper</td><td>${esc(l.paperLabel)} – ${fmtMm(l.pageW)} × ${fmtMm(l.pageH)} mm, portrait</td></tr>
       <tr><td>Layout</td><td>${grid} per page, centred</td></tr>
-      <tr><td>Each card</td><td class="cb-ok"><b>${l.cardW.toFixed(1)} × ${l.cardH.toFixed(1)} mm</b>${l.exact ? ' (A6)' : ''}</td></tr>
+      <tr><td>Each card</td><td class="cb-ok"><b>${mm2(l.cardW)} × ${mm2(l.cardH)} mm</b>${l.exact ? ' (A6)' : ''}</td></tr>
       <tr><td>Margins / spacing</td><td>${fmtMm(l.margin)} mm / ${fmtMm(l.spacing)} mm</td></tr></table>`;
   }
   function afterExport() { renderPage(); }

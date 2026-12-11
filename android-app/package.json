@@ -1,0 +1,19 @@
+{
+  "name": "phases-christmas-app-android",
+  "version": "2.2.0",
+  "private": true,
+  "description": "PHASES CHRISTMAS APP for Android (Capacitor shell around the same screens and logic)",
+  "scripts": {
+    "web": "node build-web.js",
+    "sync": "node build-web.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.8",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "8.3.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.8",
+    "esbuild": "0.28.2"
+  }
+}

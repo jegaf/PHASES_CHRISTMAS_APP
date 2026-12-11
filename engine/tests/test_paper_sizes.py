@@ -1,4 +1,4 @@
-"""Paper sizes (A4, long bond 8 x 13 in, short bond 8 x 11 in) and automatic card sizing.
+"""Paper sizes (A4, long bond 8.5 x 13 in, short bond 8.5 x 11 in) and automatic card sizing.
 
 For every paper size a full 400-card PDF is exported and checked:
  1. four cards fit on every page             5. all four cards have the same size
@@ -33,8 +33,8 @@ from phases_bingo.rules import GameRules  # noqa: E402
 TMP = tempfile.mkdtemp(prefix="phases_paper_")
 PT_PER_MM = 72 / 25.4
 EXPECTED = {PAPER_A4: (210.0, 297.0, 105.0, 148.5),
-            PAPER_LONG: (203.2, 330.2, 101.6, 165.1),
-            PAPER_SHORT: (203.2, 279.4, 101.6, 139.7)}
+            PAPER_LONG: (215.9, 330.2, 107.95, 165.1),
+            PAPER_SHORT: (215.9, 279.4, 107.95, 139.7)}
 ASSET = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "phases_bingo", "assets")
 
 
@@ -108,7 +108,7 @@ class PaperSizes(unittest.TestCase):
         self.assertAlmostEqual(s[0].y_mm, 6.0)
         self.assertAlmostEqual(s[1].x_mm - (s[0].x_mm + s[0].w_mm), 4.0)
         self.assertAlmostEqual(s[2].y_mm - (s[0].y_mm + s[0].h_mm), 4.0)
-        self.assertAlmostEqual(s[3].x_mm + s[3].w_mm, 203.2 - 6.0)
+        self.assertAlmostEqual(s[3].x_mm + s[3].w_mm, 215.9 - 6.0)
         self.assertAlmostEqual(s[3].y_mm + s[3].h_mm, 330.2 - 6.0)
         with self.assertRaises(ExportError):
             compute_layout(PrintSettings(paper=PAPER_SHORT, margin_mm=70))

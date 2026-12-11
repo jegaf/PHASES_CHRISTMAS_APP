@@ -4,7 +4,7 @@
 # (%APPDATA%\\PHASES Bingo Generator) and the "app" id written into project files,
 # so it must stay unchanged to keep older projects and templates compatible.
 APP_NAME = "PHASES Bingo Generator"
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.2.0"
 PRODUCT_NAME = "PHASES CHRISTMAS APP"
 MODULE_NAME = "Bingo Cards"
 MAX_CARDS = 400

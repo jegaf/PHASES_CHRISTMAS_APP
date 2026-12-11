@@ -1,0 +1,7 @@
+{
+  "appId": "com.phases.christmasapp",
+  "appName": "PHASES CHRISTMAS APP",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false },
+  "server": { "androidScheme": "https" }
+}

@@ -32,16 +32,20 @@
       case 'LINE_HORIZONTAL': return [0, 1, 2, 3, 4].map(row);
       case 'LINE_VERTICAL': return [0, 1, 2, 3, 4].map(col);
       case 'LINE_DIAGONAL': return [[0, 6, 12, 18, 24], [4, 8, 12, 16, 20]];
-      // any two rows OR any two columns — never a row + a column, never a diagonal
+      // Two Horizontal Lines: any two rows. Two Vertical Lines: any two columns.
+      // A row + a column, or any line + a diagonal, completes neither.
+      case 'TWO_LINES_H': return pairs(row);
+      case 'TWO_LINES_V': return pairs(col);
+      // Before v2.2 these were one pattern ("Two Lines"). Kept only to read old saved games.
       case 'TWO_LINES': return [...pairs(row), ...pairs(col)];
       case 'BLACKOUT': return [Array.from({ length: 25 }, (_, i) => i)];
       default: return SHAPES[kind] ? [SHAPES[kind]] : [[]];
     }
   }
-  /** The cells drawn in the illustration (the first way to win; Two Lines shows rows 2 and 4). */
-  const display = (kind) => (kind === 'TWO_LINES' ? [...row(1), ...row(3)] : variants(kind)[0]);
+  /** The cells drawn in the illustration (the first way to win; the two-line patterns show rows / columns 2 and 4). */
+  const display = (kind) => (kind === 'TWO_LINES' || kind === 'TWO_LINES_H' ? [...row(1), ...row(3)] : kind === 'TWO_LINES_V' ? [...col(1), ...col(3)] : variants(kind)[0]);
   const numbersNeeded = (kind) => Math.min(...variants(kind).map((v) => v.filter((i) => i !== FREE).length));
-  const KINDS = ['LINE_HORIZONTAL', 'LINE_VERTICAL', 'LINE_DIAGONAL', 'TWO_LINES', 'LETTER_P', 'LETTER_H', 'LETTER_A', 'LETTER_S', 'LETTER_E',
+  const KINDS = ['LINE_HORIZONTAL', 'LINE_VERTICAL', 'LINE_DIAGONAL', 'TWO_LINES_H', 'TWO_LINES_V', 'LETTER_P', 'LETTER_H', 'LETTER_A', 'LETTER_S', 'LETTER_E',
     'FLIPPED_S', 'LETTER_Z', 'NUMBER_8', 'X_PATTERN', 'BORDER', 'BLACKOUT'];
   const GROUPS = [['BASIC', 'Basic patterns'], ['LETTERS', 'Letters and numbers'], ['SPECIAL', 'Special patterns'], ['GRAND', 'Grand prize']];
   const BLANK = '₱_____';
@@ -53,7 +57,8 @@
       P('h', 'LINE_HORIZONTAL', 'BASIC', 'Single Line – Horizontal', 'Any complete horizontal row.', 'Kahit anong buong pahalang na hanay.'),
       P('v', 'LINE_VERTICAL', 'BASIC', 'Single Line – Vertical', 'Any complete vertical column.', 'Kahit anong buong patayong hanay.'),
       P('d', 'LINE_DIAGONAL', 'BASIC', 'Single Line – Diagonal', 'Either complete diagonal.', 'Alinman sa dalawang buong pahilis.'),
-      P('t', 'TWO_LINES', 'BASIC', 'Two Lines', 'Any 2 rows OR any 2 columns. No diagonals, no mixing.', '2 pahalang O 2 patayo. Walang pahilis o halo.'),
+      P('th', 'TWO_LINES_H', 'BASIC', 'Two Horizontal Lines', 'Any 2 complete horizontal rows. Columns and diagonals do not count.', 'Kahit anong 2 buong pahalang na hanay. Hindi kasama ang patayo at pahilis.', '₱500'),
+      P('tv', 'TWO_LINES_V', 'BASIC', 'Two Vertical Lines', 'Any 2 complete vertical columns. Rows and diagonals do not count.', 'Kahit anong 2 buong patayong hanay. Hindi kasama ang pahalang at pahilis.', '₱500'),
       P('lp', 'LETTER_P', 'LETTERS', 'Letter P', 'Complete the letter P pattern.', 'Kumpletuhin ang hugis letrang P.'),
       P('lh', 'LETTER_H', 'LETTERS', 'Letter H', 'Complete the letter H pattern.', 'Kumpletuhin ang hugis letrang H.'),
       P('la', 'LETTER_A', 'LETTERS', 'Letter A', 'Complete the letter A pattern.', 'Kumpletuhin ang hugis letrang A.'),
@@ -68,10 +73,17 @@
     ];
   }
 
-  /** Bring saved patterns up to date: keeps the organiser's prizes, names and on/off switches; drops removed patterns. */
+  /** Bring saved patterns up to date: keeps the organiser's prizes, names and on/off switches; drops removed patterns.
+   *  v2.2: the old "Two Lines" (id t) became Two Horizontal Lines (th) and Two Vertical Lines (tv). Both take over its
+   *  prize and on/off switch; their names and descriptions are the new defaults. */
   function migratePatterns(saved) {
     const old = new Map((saved || []).map((p) => [p.id, p]));
+    const two = old.get('t');
     return defaultPatterns().map((d) => {
+      if ((d.id === 'th' || d.id === 'tv') && !old.has(d.id) && two && two.kind === 'TWO_LINES') {
+        const placeholder = OLD_PLACEHOLDERS.includes((two.prizeName || '').trim()) || prizeValue(two.prizeName) == null;
+        return { ...d, enabled: two.enabled !== false, prizeName: placeholder ? d.prizeName : two.prizeName, prizeDescription: two.prizeDescription || '' };
+      }
       const o = old.get(d.id); if (!o || o.kind !== d.kind) return d;
       return { ...d, name: o.name || d.name, enabled: o.enabled !== false, prizeDescription: o.prizeDescription || '',
         prizeName: OLD_PLACEHOLDERS.includes((o.prizeName || '').trim()) ? d.prizeName : o.prizeName,
@@ -100,6 +112,22 @@
     return null;
   }
 
+  /** Pattern order for display: highest prize first. Equal prizes stay together in the standard pattern order;
+   *  patterns without an amount go last. Does not change the saved list. */
+  function byPrize(patterns) {
+    const std = new Map(KINDS.map((k, i) => [k, i]));
+    const pos = (p, i) => (std.has(p.kind) ? std.get(p.kind) : 100 + i);
+    return (patterns || []).map((p, i) => ({ p, v: prizeValue(p.prizeName), o: pos(p, i) }))
+      .sort((a, b) => (b.v ?? -1) - (a.v ?? -1) || a.o - b.o).map((x) => x.p);
+  }
+  /** One prize per player: the highest prize amount; on equal amounts the harder pattern (more numbers), then the
+   *  standard pattern order. Same rule for the live prize check and the post-game results. */
+  function rankQualifying(qualifying) {
+    const std = new Map(KINDS.map((k, i) => [k, i]));
+    const o = (q) => (std.has(q.kind) ? std.get(q.kind) : 100);
+    return [...qualifying].sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || b.needed - a.needed || o(a) - o(b));
+  }
+
   /**
    * Check one card against the official called-number record.
    * Returns every enabled pattern the card has completed (with the call # that completed it) and the
@@ -116,9 +144,9 @@
         const calls = v.map(at); if (calls.some((x) => x == null)) continue;
         const done = Math.max(0, ...calls); if (best == null || done < best) best = done;
       }
-      if (best != null) qualifying.push({ patternId: p.id, name: p.name, prizeName: p.prizeName, value: prizeValue(p.prizeName), atCall: best, needed: numbersNeeded(p.kind) });
+      if (best != null) qualifying.push({ patternId: p.id, kind: p.kind, name: p.name, prizeName: p.prizeName, value: prizeValue(p.prizeName), atCall: best, needed: numbersNeeded(p.kind) });
     }
-    const ranked = [...qualifying].sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || b.needed - a.needed);
+    const ranked = rankQualifying(qualifying);
     const unranked = qualifying.filter((q) => q.value == null);
     const missing = [];
     for (let i = 0; i < 25; i++) if (i !== FREE && !calledAt.has(Number(cells[i]))) missing.push(Number(cells[i]));
@@ -128,7 +156,7 @@
   function initialState() {
     return {
       config: {
-        patterns: defaultPatterns(), showFilipino: true, autoCallIntervalSec: 15, patternsVersion: 2,
+        patterns: defaultPatterns(), showFilipino: true, autoCallIntervalSec: 15, patternsVersion: 3,
         // CONTINUOUS: one round, every pattern counts, ends on the first verified Full Blackout, one prize per player.
         // SEPARATE: the older format — one game per pattern.
         format: 'CONTINUOUS',
@@ -152,8 +180,8 @@
   function migrate(s) {
     const savedVersion = (s && s.config && s.config.patternsVersion) || 1;
     const st = { ...initialState(), ...s, config: { ...initialState().config, ...(s && s.config) } };
-    if (savedVersion < 2) {
-      st.config = { ...st.config, patterns: migratePatterns(st.config.patterns), patternsVersion: 2, format: 'CONTINUOUS' };
+    if (savedVersion < 3) {
+      st.config = { ...st.config, patterns: migratePatterns(st.config.patterns), patternsVersion: 3, ...(savedVersion < 2 ? { format: 'CONTINUOUS' } : {}) };
       const g = st.current;
       if (g && g.status !== 'ENDED' && !pattern(st, g.patternId) && !g.called.length) st.current = null;
     }
@@ -377,7 +405,7 @@
   const api = { LETTERS, FREE, letter, label, column, variants, numbersNeeded, defaultPatterns, initialState, clone, pattern,
     newGame, selectPattern, start, pause, resume, call, randomUncalled, undoLast, declareWinners, hideAnnouncement, end, resetGame,
     resetEvent, updatePattern, restoreDefaultPatterns, checkNumbers, latest, previous5, RULES_EN, RULES_FIL, REMINDERS_EN, REMINDERS_FIL,
-    SHAPES, KINDS, GROUPS, display, migrate, migratePatterns, prizeValue, validateCard, evaluateCard, assignPrize, removePrize, setFormat,
+    SHAPES, KINDS, GROUPS, display, byPrize, rankQualifying, migrate, migratePatterns, prizeValue, validateCard, evaluateCard, assignPrize, removePrize, setFormat,
     isContinuous, roundOver, ROUND_EN, ROUND_FIL, BLACKOUT_ID, defaultRules, rulesOf, stageRules };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BingoRules = api;
 })(typeof self !== 'undefined' ? self : this);

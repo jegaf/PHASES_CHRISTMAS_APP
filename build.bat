@@ -3,8 +3,8 @@ rem ===================================================================
 rem  Build PHASES CHRISTMAS APP (Windows x64)
 rem  Needs: Node.js 20+ and Python 3.12+ (only on the build PC).
 rem  Result: dist\PHASES_CHRISTMAS_APP.exe            (single portable file)
-rem          dist\PHASES_CHRISTMAS_APP-2.1.0-win-x64\  (folder version, fastest start)
-rem          dist\PHASES_CHRISTMAS_APP-2.1.0-win-x64.zip
+rem          dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64\  (folder version, fastest start)
+rem          dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64.zip
 rem ===================================================================
 setlocal
 cd /d "%~dp0"
@@ -34,19 +34,23 @@ if not exist node_modules\electron call npm install || goto :fail
 
 echo.
 echo [5/6] Build the app (electron-builder)
-if exist dist rmdir /s /q dist
+rem Only the Windows outputs are replaced; other files in dist (e.g. the Android APK) are kept.
+if exist dist\win-unpacked rmdir /s /q dist\win-unpacked
+if exist "dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64" rmdir /s /q "dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64"
+if exist "dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64.zip" del /q "dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64.zip"
+if exist dist\PHASES_CHRISTMAS_APP.exe del /q dist\PHASES_CHRISTMAS_APP.exe
 call npx electron-builder --win --x64 || goto :fail
 
 echo.
 echo [6/6] Folder version + zip
-move dist\win-unpacked "dist\PHASES_CHRISTMAS_APP-2.1.0-win-x64" >nul || goto :fail
-powershell -NoProfile -Command "Compress-Archive -Path 'dist\PHASES_CHRISTMAS_APP-2.1.0-win-x64' -DestinationPath 'dist\PHASES_CHRISTMAS_APP-2.1.0-win-x64.zip' -Force" || goto :fail
+move dist\win-unpacked "dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64" >nul || goto :fail
+powershell -NoProfile -Command "Compress-Archive -Path 'dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64' -DestinationPath 'dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64.zip' -Force" || goto :fail
 
 echo.
 echo BUILD OK
 echo   dist\PHASES_CHRISTMAS_APP.exe
-echo   dist\PHASES_CHRISTMAS_APP-2.1.0-win-x64\PHASES_CHRISTMAS_APP.exe
-echo   dist\PHASES_CHRISTMAS_APP-2.1.0-win-x64.zip
+echo   dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64\PHASES_CHRISTMAS_APP.exe
+echo   dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64.zip
 echo Test the built app with:  node tests\run_e2e.js --exe dist\PHASES_CHRISTMAS_APP.exe
 exit /b 0
 

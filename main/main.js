@@ -183,6 +183,25 @@ const handlers = {
     fileExists: ({ path: p }) => ({ ok: true, result: !!p && fs.existsSync(p) }),
     openPath: ({ path: p }) => shell.openPath(p),
   },
+  // Bingo Blackout round results (renderer/results.js). The engine re-verifies and writes PDF / Excel / CSV.
+  results: {
+    export: ({ format, data, result, name }) => cardsWrap(async () => {
+      const f = { pdf: ['PDF report', 'pdf'], xlsx: ['Excel workbook', 'xlsx'], csv: ['CSV data', 'csv'] }[format];
+      if (!f) throw new Error('Unknown format');
+      const r = await dialog.showSaveDialog(control, { title: 'Export round results', defaultPath: path.join(app.getPath('documents'), `${name}.${f[1]}`), filters: [{ name: f[0], extensions: [f[1]] }] });
+      return r.canceled ? null : cards.request('results.export', { format, data, result, path: r.filePath });
+    }),
+    saveGame: ({ data, name }) => cardsWrap(async () => {
+      const r = await dialog.showSaveDialog(control, { title: 'Save game file', defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PHASES game file', extensions: ['json'] }] });
+      if (r.canceled) return null;
+      fs.writeFileSync(r.filePath, JSON.stringify(data));
+      return r.filePath;
+    }),
+    openGame: () => cardsWrap(async () => {
+      const r = await dialog.showOpenDialog(control, { title: 'Open a game file', properties: ['openFile'], filters: [{ name: 'PHASES game file', extensions: ['json'] }] });
+      return r.canceled ? null : fs.readFileSync(r.filePaths[0], 'utf8');
+    }),
+  },
 };
 
 async function cardsWrap(fn) {

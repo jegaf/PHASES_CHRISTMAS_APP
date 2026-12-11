@@ -60,7 +60,7 @@ async function run(ph) {
     check('8c control window title bar', win.getTitle() === 'PHASES CHRISTMAS APP', win.getTitle());
     check('8d stage window title bar', ph.stage().getTitle() === 'PHASES CHRISTMAS APP – Stage', ph.stage().getTitle());
     const ver = await ph.cards.request('hello');
-    check('8e card engine product/version', ver.version === '2.1.0' && ver.module === 'Bingo Cards', JSON.stringify({ v: ver.version, m: ver.module }));
+    check('8e card engine product/version', ver.version === '2.2.0' && ver.module === 'Bingo Cards', JSON.stringify({ v: ver.version, m: ver.module }));
   });
 
   // ---------------------------------------------------------------- main menu
@@ -108,7 +108,7 @@ async function run(ph) {
     await click('.menu .tile.cards'); await sleep(400);
     const r = await js(`({ sec: S.app.section, tab: ui.bingoTab, root: !!document.querySelector('.cb-root[data-ctab-root="cgen"]'), side: [...document.querySelectorAll('.side button')].map((b) => b.textContent.trim()) })`);
     check('2b menu tile opens Bingo Cards → Generate cards', r.sec === 'BINGO' && r.tab === 'cgen' && r.root, JSON.stringify({ sec: r.sec, tab: r.tab }));
-    const need = ['Generate cards', 'Design editor', 'Preview cards', 'Export PDF', 'Card settings'];
+    const need = ['Generate cards', 'Design editor', 'Preview cards', 'Print cards (PDF)', 'Card settings'];
     check('2c sidebar has all five card screens', need.every((n) => r.side.some((s) => s.includes(n))), r.side.join(' | '));
   });
 
@@ -234,7 +234,7 @@ async function run(ph) {
     await setVal('#cb-efolder', OUT, 'change');
     if (await js(`document.querySelector('#cb-eopen').checked`)) await click('#cb-eopen');
     // other paper sizes: the layout text and the page preview must update at once, then export each
-    const papers = [['long', '203.2 × 330.2', '101.6 × 165.1'], ['short', '203.2 × 279.4', '101.6 × 139.7']];
+    const papers = [['long', '215.9 × 330.2', '107.95 × 165.1'], ['short', '215.9 × 279.4', '107.95 × 139.7']];
     for (const [key, page, card] of papers) {
       const before = await js(`(document.querySelector('#cb-page img') || {}).src || ''`);
       await setVal('#cb-paper', key, 'change');
@@ -262,6 +262,76 @@ async function run(ph) {
     const csv = path.join(OUT, 'e2e_cards.csv');
     nextSave = csv; await click('[data-cact="exportCsv"]'); await sleep(1500); nextSave = null;
     check('6d CSV backup exported', fs.existsSync(csv) && fs.readFileSync(csv, 'utf8').split(/\r?\n/).filter(Boolean).length >= 401, csv);
+  });
+
+  // ---------------------------------------------------------------- R. Bingo Blackout results (v2.2)
+  await step('R results', async () => {
+    const PRIZES = { h: '₱300', v: '₱300', d: '₱400', th: '₱500', tv: '₱500', lp: '₱1200', lh: '₱1000', la: '₱1500', ls: '₱2000', le: '2000', lf: '₱2000', lz: '₱1000', n8: '₱2500', x: '₱800', e: '₱1800', b: '₱20,000' };
+    const pats = ph.bingo.snapshot().config.patterns;
+    check('R1 Two Lines split into Two Horizontal Lines + Two Vertical Lines (₱500 each)', !pats.some((p) => p.id === 't') && pats.find((p) => p.id === 'th').prizeName === '₱500' && pats.find((p) => p.id === 'tv').prizeName === '₱500', pats.map((p) => p.name).join(', '));
+    for (const [id, prizeName] of Object.entries(PRIZES)) ph.bingo.dispatch('updatePattern', { pattern: { id, prizeName } });
+    await tab('BINGO', 'patterns'); await sleep(300);
+    const order = await js(`[...document.querySelectorAll('.prow2 b')].map((b) => b.textContent)`);
+    check('R2 Patterns & prizes sorted highest prize first', order[0] === 'Full House / Blackout' && order[1] === 'Number 8' && order.indexOf('Two Horizontal Lines') + 1 === order.indexOf('Two Vertical Lines') && order[order.length - 1] === 'Single Line – Vertical', order.join(' > '));
+    await shot('70_patterns_sorted'); await audit('patterns_sorted');
+    ph.bingo.dispatch('updatePattern', { pattern: { id: 'h', prizeName: '₱3000' } }); await sleep(300);
+    const order2 = await js(`[...document.querySelectorAll('.prow2 b')].map((b) => b.textContent)`);
+    check('R3 changing a prize re-sorts the list', order2[1] === 'Single Line – Horizontal', order2.slice(0, 3).join(' > '));
+    ph.bingo.dispatch('updatePattern', { pattern: { id: 'h', prizeName: '₱300' } });
+
+    // Play a full round in the app with the 400 generated cards: call until the first card has every number.
+    const proj = await ph.cards.request('results.cards');
+    const cells = (c) => [].concat(...c.grid);
+    ph.bingo.dispatch('resetGame'); ph.bingo.dispatch('newGame', { patternId: 'b' }); ph.bingo.dispatch('start');
+    const set = new Set(); let blackout = null; let seed = 7;
+    const order75 = Array.from({ length: 75 }, (_, i) => i + 1).sort(() => ((seed = (seed * 9301 + 49297) % 233280) / 233280) - 0.5);
+    for (const n of order75) { ph.bingo.dispatch('call', { n }); set.add(n); blackout = proj.cards.find((c) => cells(c).every((v) => v === 0 || set.has(v))); if (blackout) break; }
+    ph.bingo.dispatch('pause', { checkingCard: true });
+    const d = ph.bingo.dispatch('declare', { names: ['Blackout Winner'], cells: cells(blackout) });
+    // Naive independent count (rows / columns from the marked board) for the two-line patterns.
+    const marks = (c) => c.grid.map((row, r) => row.map((v, k) => (r === 2 && k === 2) || set.has(v)));
+    const rowsDone = (m) => m.filter((row) => row.every(Boolean)).length, colsDone = (m) => [0, 1, 2, 3, 4].filter((k) => m.every((row) => row[k])).length;
+    const naive = { th: 0, tv: 0, h: 0, v: 0 };
+    for (const c of proj.cards) { const m = marks(c); if (rowsDone(m) >= 2) naive.th++; if (colsDone(m) >= 2) naive.tv++; if (rowsDone(m) >= 1) naive.h++; if (colsDone(m) >= 1) naive.v++; }
+    // A second player claims a prize during the game (Check card & assign prize) – the results must agree.
+    const claim = proj.cards.find((c) => c !== blackout && rowsDone(marks(c)) >= 2);
+    const ap = ph.bingo.dispatch('assignPrize', { player: 'Second Player', cells: cells(claim) });
+    ph.bingo.dispatch('end');
+    check('R4 round played to the first Full Blackout and saved', d.ok && ap.ok && ph.bingo.snapshot().history.slice(-1)[0].called.length === set.size, `${set.size} calls, card ${blackout.label}`);
+
+    await tab('BINGO', 'results');
+    await wait(`Results.state().result && !Results.state().busy`, 60000, 'results computed');
+    const r = await js(`(() => { const r = Results.state().result; return { status: r.status, s: r.summary, p: Object.fromEntries(r.patterns.map((p) => [p.id, [p.completed, p.percent]])), checks: r.checks.map((c) => c.name + ':' + c.status), rec: r.recorded.map((x) => x.status), sum: r.awards.reduce((t, a) => t + a.value, 0), multi: r.cards.filter((c) => c.completed.length > 1).length }; })()`);
+    check('R5 results status PASSED (incl. independent recomputation)', r.status === 'PASSED' && r.checks.includes('Independent recomputation:PASS'), r.checks.join(' | '));
+    check('R6 first Full Blackout = the declared card, on the last call', r.s.blackoutCall === set.size && r.s.blackoutCards.includes(blackout.label), JSON.stringify([r.s.blackoutCall, r.s.blackoutCards]));
+    check('R7 two-line and single-line counts match a naive row/column count', ['th', 'tv', 'h', 'v'].every((k) => r.p[k][0] === naive[k]), JSON.stringify({ app: { th: r.p.th[0], tv: r.p.tv[0], h: r.p.h[0], v: r.p.v[0] }, naive }));
+    check('R8 percentages use the 400 participating cards', r.p.th[1] === Math.round(naive.th / 400 * 10000) / 100, `${r.p.th[0]} / 400 = ${r.p.th[1]}%`);
+    check('R9 one prize per card; total = sum of the individual prizes', r.s.prizesAwarded === r.s.winningCards && r.sum === r.s.totalPrize && r.multi > 0, `${r.s.prizesAwarded} prizes, ₱${r.s.totalPrize}, ${r.multi} cards completed 2+ patterns`);
+    check('R10 prizes recorded during the game agree', r.rec.length === 2 && r.rec.every((x) => x === 'MATCHES'), r.rec.join(','));
+    await sleep(1200); await shot('71_results'); await audit('results');
+    await js(`document.querySelector('.content').scrollTop = 99999`); await shot('72_results_bottom'); await audit('results_bottom');
+    // participating cards 1-200: the denominator changes
+    await setVal('#rs-part', '1-200', 'change');
+    await wait(`Results.state().result && !Results.state().busy && Results.state().result.summary && Results.state().result.summary.participating === 200`, 30000, 'participating 200');
+    check('R11 participating cards (1-200) used as the denominator', true, '200 cards');
+    await setVal('#rs-part', '', 'change');
+    await wait(`Results.state().result && !Results.state().busy && Results.state().result.summary && Results.state().result.summary.participating === 400`, 30000, 'participating all');
+
+    await click('.side [data-tab="rexport"]'); await sleep(1500);
+    await shot('73_export_results'); await audit('export_results');
+    for (const f of ['pdf', 'xlsx', 'csv']) {
+      const out = path.join(OUT, 'round_results.' + f); nextSave = out;
+      await click(`[data-ract="exp"][data-f="${f}"]`);
+      const t = Date.now(); while (!fs.existsSync(out) && Date.now() - t < 60000) await sleep(200); await sleep(300); nextSave = null;
+      const head = fs.existsSync(out) ? fs.readFileSync(out).subarray(0, 4).toString('latin1') : '';
+      check(`R12 results exported as ${f.toUpperCase()}`, f === 'pdf' ? head === '%PDF' : f === 'xlsx' ? head.startsWith('PK') : fs.readFileSync(out, 'utf8').split(/\r?\n/).filter(Boolean).length === 401, out);
+    }
+    const game = path.join(OUT, 'round_game.json'); nextSave = game; await click('[data-ract="saveGame"]'); await sleep(800); nextSave = null;
+    const before = await js(`JSON.stringify({ s: Results.state().result.summary, p: Results.state().result.patterns, a: Results.state().result.awards })`);
+    nextOpen = game; await click('[data-ract="openGame"]');
+    await wait(`Results.state().source === 'imported' && Results.state().result && !Results.state().busy`, 30000, 'imported game'); nextOpen = null;
+    const after = await js(`JSON.stringify({ s: Results.state().result.summary, p: Results.state().result.patterns, a: Results.state().result.awards })`);
+    check('R13 game file saved and reopened: identical results (PC ↔ Android transfer)', fs.existsSync(game) && before === after, `${fs.existsSync(game) ? fs.statSync(game).size : 0} bytes`);
   });
 
   // ---------------------------------------------------------------- settings + save as

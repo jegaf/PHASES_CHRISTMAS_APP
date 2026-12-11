@@ -90,8 +90,10 @@ function renderMain() {
   }
   const tabs = sec === 'MEDIA'
     ? [['dj', '🎧 DJ console'], ['library', '♫ Library'], ['history', '🕘 History'], ['dashboard', '📊 Dashboard'], ['settings', '⚙ Settings']]
-    : [['-', 'Live game'], ['coord', '◉ Coordinator'], ['patterns', '🎁 Patterns & prizes'], ['rules', '📜 Rules'], ['bhistory', '🏆 Game history'],
-       ['-', 'Printed cards'], ['cgen', '▦ Generate cards'], ['cdesign', '🎨 Design editor'], ['cprev', '🔍 Preview cards'], ['cexport', '🖨 Export PDF'], ['cset', '⚙ Card settings']];
+    : [['-', 'Bingo Blackout'], ['cgen', '▦ Generate cards'], ['patterns', '🎁 Patterns & prizes'], ['coord', '◉ Game control / called numbers'],
+       ['results', '📊 Results & analytics'], ['rexport', '📤 Export results'],
+       ['-', 'More'], ['rules', '📜 Rules'], ['bhistory', '🏆 Game history'],
+       ['-', 'Printed cards'], ['cdesign', '🎨 Design editor'], ['cprev', '🔍 Preview cards'], ['cexport', '🖨 Print cards (PDF)'], ['cset', '⚙ Card settings']];
   const cur = sec === 'MEDIA' ? ui.mediaTab : ui.bingoTab;
   let side = $('.side', m), content = $('.content', m);
   // Bookkeeping attributes must NOT be named data-sec / data-tab: the click router treats those as navigation buttons,
@@ -101,6 +103,8 @@ function renderMain() {
     (sec === 'MEDIA' ? `<div class="grow"></div><button data-act="app.import" class="primary" style="text-align:center">＋ Import media</button>` : '');
   const r = { dj: renderDj, library: renderLibrary, history: renderHistory, dashboard: renderDashboard, settings: renderSettings,
     coord: renderCoord, patterns: renderPatterns, rules: renderRules, bhistory: renderBingoHistory,
+    // Results & analytics + Export results (renderer/results.js)
+    results: (el) => Results.render(el, 'results'), rexport: (el) => Results.render(el, 'rexport'),
     // Bingo Cards module (renderer/cards.js): builds its screen once and ignores live-game re-renders
     cgen: (el) => Cards.render(el, 'cgen'), cdesign: (el) => Cards.render(el, 'cdesign'), cprev: (el) => Cards.render(el, 'cprev'),
     cexport: (el) => Cards.render(el, 'cexport'), cset: (el) => Cards.render(el, 'cset') }[cur] || renderCoord;
@@ -313,7 +317,7 @@ function renderCoord(el) {
   const called = new Set(g ? g.called : []); const latest = BingoRules.latest(g);
   if (ui.picked && called.has(ui.picked)) ui.picked = null;
   const st = g ? g.status : 'NONE';
-  const patterns = b.config.patterns.filter((p) => p.enabled);
+  const patterns = BingoRules.byPrize(b.config.patterns.filter((p) => p.enabled));
   const left = BingoRules.isContinuous(b) ? roundPanel(b) : !active ? `<div class="card"><h3>${g ? `Game ${g.gameNumber} ended. Choose the next game` : 'Choose the first game'}</h3><div class="small mute" style="margin-bottom:8px">Game ${b.nextGameNumber}</div>
       <div class="patlist">${patterns.map((p) => `<button data-bingo="newGame" data-args='{"patternId":"${p.id}"}'>${miniHtml(p.kind)}<div><b>${esc(p.name)}</b><div class="small mute">🎁 ${esc(p.prizeName)}</div></div></button>`).join('')}</div></div>`
     : `<div class="card"><div class="row"><h3 class="grow" style="margin:0">GAME ${g.gameNumber}</h3><span class="bstatus ${st}">${st === 'READY' ? 'READY' : st === 'RUNNING' ? 'IN PROGRESS' : g.checkingCard ? 'CHECKING CARD' : 'PAUSED'}</span></div>
@@ -411,12 +415,14 @@ async function callNumber(n) {
 }
 function renderPatterns(el) {
   const b = S.bingo;
-  const groups = BingoRules.GROUPS.map(([k, l]) => [l, b.config.patterns.filter((p) => (p.group || 'BASIC') === k)]);
+  // Highest prize first; equal prizes stay together in the standard order. Re-sorted whenever a prize changes.
+  const groupName = Object.fromEntries(BingoRules.GROUPS);
+  const groups = [['Highest prize first', BingoRules.byPrize(b.config.patterns)]];
   el.innerHTML = `<div style="max-width:1100px"><div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Patterns &amp; prizes</h2>
       <button data-bingo="stageView" data-args='{"view":"PATTERNS"}'>Show on stage</button><button data-act="restorePatterns">Restore defaults…</button></div>
     <p class="mute small">Type each prize, e.g. <b>₱5,000</b>. It saves when you leave the box. ${BingoRules.isContinuous(b) ? 'Each player gets only their <b>highest-value</b> pattern, so enter amounts as numbers the app can compare.' : ''} Untick a pattern to leave it out.</p>
     ${groups.map(([label, list]) => `<h3 style="margin-top:14px">${esc(label.toUpperCase())}</h3>${list.map((p) => `<div class="card prow2 ${p.enabled ? '' : 'off'}">
-      ${miniHtml(p.kind, 'big')}<div class="grow" style="min-width:0"><b>${esc(p.name)}</b><div class="small mute">${esc(p.description)} · <i>${esc(p.descriptionFil)}</i></div></div>
+      ${miniHtml(p.kind, 'big')}<div class="grow" style="min-width:0"><b>${esc(p.name)}</b> <span class="small mute">· ${esc(groupName[p.group || 'BASIC'] || '')}</span><div class="small mute">${esc(p.description)} · <i>${esc(p.descriptionFil)}</i></div></div>
       <label class="small">🎁 Prize</label><input class="prizein" data-id="${p.id}" value="${esc(p.prizeName)}" style="width:150px">
       <label class="row small" title="Use this pattern" style="color:var(--text)"><input type="checkbox" class="pon" data-id="${p.id}" ${p.enabled ? 'checked' : ''}> use</label>
       <button data-act="editPattern" data-id="${p.id}">Edit…</button></div>`).join('')}`).join('')}</div>`;

@@ -37,6 +37,7 @@ from phases_bingo.export import (PrintSettings, compute_layout, expected_pages, 
 from phases_bingo.fonts import family_names  # noqa: E402
 from phases_bingo.images import load_logo_file  # noqa: E402
 from phases_bingo.renderer import render_card_pdf, card_id_for  # noqa: E402
+from phases_bingo import results as round_results  # noqa: E402
 from phases_bingo.rules import GameRules, GAME_LABELS, GAME_75, GAME_90, GAME_CUSTOM  # noqa: E402
 from phases_bingo.storage import (AppSettings, Project, StorageError, data_dir, save_template,  # noqa: E402
                                   load_template, PROJECT_EXT, TEMPLATE_EXT)
@@ -111,7 +112,7 @@ class Session:
         try:
             lay = compute_layout(self.project.print_settings)
             ps = self.project.print_settings
-            return {"ok": True, "cardW": round(lay.card_w_mm, 1), "cardH": round(lay.card_h_mm, 1),
+            return {"ok": True, "cardW": round(lay.card_w_mm, 2), "cardH": round(lay.card_h_mm, 2),
                     "exact": abs(lay.card_w_mm - CARD_W_MM) < 1e-6 and abs(lay.card_h_mm - CARD_H_MM) < 1e-6,
                     "scale": lay.scale, "paper": ps.paper, "paperLabel": PAPERS[ps.paper][0],
                     "pageW": round(lay.page_w_mm, 1), "pageH": round(lay.page_h_mm, 1),
@@ -446,6 +447,51 @@ class Session:
         ok = rep.ok and pages == 100 and bool(png)
         return {"ok": ok, "lines": rep.summary_lines() + [f"PDF pages: {pages}", "Preview render: OK" if png else "Preview: FAILED"]}
 
+    # ------------------------------------------------------------ Bingo Blackout round results
+    @staticmethod
+    def _finalize(data, result):
+        """Add the independent recomputation (second program) to the app's result and update the status."""
+        r = copy.deepcopy(result)
+        r["checks"] = [c for c in r.get("checks", []) if c.get("name") != "Independent recomputation"]
+        v = round_results.verify(data, r) if r.get("summary") else {"ok": False, "mismatches": [r.get("error") or "no result"], "fingerprint": None}
+        if r.get("summary"):
+            r["checks"].append({"name": "Independent recomputation", "status": "PASS" if v["ok"] else "FAIL",
+                                "detail": f"A second, independent program recomputed all {v.get('checkedCards', 0)} cards, every pattern count, "
+                                          "the first Full Blackout and every prize: identical results" if v["ok"]
+                                else "Results differ: " + "; ".join(v["mismatches"])})
+        r.setdefault("project", {})["fingerprint"] = v.get("fingerprint")
+        st = [c["status"] for c in r["checks"]]
+        r["status"] = "FAILED" if "FAIL" in st else "WARNING" if "WARN" in st else "PASSED"
+        r["ok"] = r["status"] != "FAILED"
+        return r
+
+    def results_verify(self, a):
+        return self._finalize(a["data"], a["result"])
+
+    def results_export(self, a):
+        r = self._finalize(a["data"], a["result"])
+        if not r.get("summary"):
+            raise UserError("These results could not be computed, so there is nothing to export:\n" + (r.get("error") or ""))
+        fmt, path = a["format"], a["path"]
+        ext = {"pdf": ".pdf", "xlsx": ".xlsx", "csv": ".csv"}[fmt]
+        if not path.lower().endswith(ext):
+            path += ext
+        try:
+            {"pdf": round_results.export_pdf, "xlsx": round_results.export_xlsx, "csv": round_results.export_csv}[fmt](path, r)
+        except PermissionError:
+            raise UserError(f"Could not write the file (is it open in another program?):\n{path}")
+        except OSError as e:
+            raise UserError(f"Could not write the file:\n{e}")
+        return {"path": path, "status": r["status"]}
+
+    def project_cards(self, _):
+        """The open project's cards and rules, for the round results."""
+        p = self.project
+        total = len(p.cards)
+        return {"name": p.name, "path": p.path, "rules": p.rules.to_dict(), "generatedAt": p.generated_at,
+                "cards": [{"serial": c.serial, "label": format_serial(c.serial, total), "cardId": card_id_for(p.design, c, total),
+                           "grid": c.grid} for c in p.cards]}
+
     COMMANDS = {
         "hello": hello, "state": get_state, "startup": startup,
         "rules.info": lambda self, a: self.rules_info(a["rules"]), "rules.set": set_rules,
@@ -458,6 +504,7 @@ class Session:
         "project.autosave": autosave_if_dirty,
         "template.save": save_template, "template.load": load_template,
         "settings.set": set_settings, "selftest": selftest,
+        "results.verify": results_verify, "results.export": results_export, "results.cards": project_cards,
     }
 
 

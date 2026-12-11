@@ -91,7 +91,7 @@ print(len(r.pages), round(w,1), round(h,1), r.metadata.get('/Author'), '|', r.me
     add('6f PDF cards contain Name, Pattern and serial 001', /True True True$/.test(o), o.split('|').pop());
   } else add('6e PDF checked with pypdf', false, 'pypdf or PDF missing');
   // long and short bond PDFs: page size, 100 pages, 4 cards on every page, serials 001-400 in order
-  for (const [key, w, h] of [['long', '203.2', '330.2'], ['short', '203.2', '279.4']]) {
+  for (const [key, w, h] of [['long', '215.9', '330.2'], ['short', '215.9', '279.4']]) {
     const f = path.join(OUT, `e2e_cards_${key}.pdf`);
     if (!fs.existsSync(py) || !fs.existsSync(f)) { add(`6i ${key} bond PDF checked`, false, 'pypdf or PDF missing'); continue; }
     const r = spawnSync(py, ['-I', '-c', `import sys,re,pypdf

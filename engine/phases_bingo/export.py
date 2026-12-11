@@ -32,8 +32,8 @@ PAPER_LONG = "long"
 PAPER_SHORT = "short"
 PAPERS = {
     PAPER_A4: ("A4", 210.0, 297.0),
-    PAPER_LONG: ("Long bond paper (8 × 13 in)", 203.2, 330.2),
-    PAPER_SHORT: ("Short bond paper (8 × 11 in)", 203.2, 279.4),
+    PAPER_LONG: ("Long bond paper (8.5 × 13 in)", 215.9, 330.2),
+    PAPER_SHORT: ("Short bond paper (8.5 × 11 in)", 215.9, 279.4),
 }
 
 
