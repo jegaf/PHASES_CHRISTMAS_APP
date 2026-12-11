@@ -1,6 +1,15 @@
 # Changelog – PHASES CHRISTMAS APP
 
 ## 2.2.0 – 2026-12-11
+### Packaging: Windows installer (same app, same version)
+- New **`PHASES_CHRISTMAS_APP-2.2.0-Setup.exe`**, made from the folder version by `build-installer.bat`. The app files are byte-identical to the folder version.
+- Installs for the current user only, with no administrator rights, in `%LOCALAPPDATA%\Programs\PHASES_CHRISTMAS_APP`.
+- Adds a Start menu shortcut, an optional desktop shortcut (tick box on the last page, or `/DESKTOP` for silent installs) and an uninstaller in Windows *Installed apps*.
+- Includes the sample card PDFs and sample results in a `samples` folder.
+- Uninstalling keeps all user data in `%APPDATA%`.
+- Setup and Uninstall only close a copy of the app that runs from the install folder. Portable copies are never closed.
+- The portable exe and the zip are unchanged.
+
 ### New: Bingo Blackout results & prize analytics (Windows and Android)
 - **Results & analytics** screen.
   - After a round, every pattern is checked on every participating card against the actual called numbers. The cards come from the open card project.

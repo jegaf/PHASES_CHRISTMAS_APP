@@ -18,6 +18,17 @@ __pycache__/
 dist/
 build/
 node_modules/
+
+# ...but the root build\ folder holds build INPUTS, not outputs:
+# the app icon and the Windows installer script are needed to build.
+!/build/
+/build/*
+!/build/icon.ico
+!/build/icon.png
+!/build/installer.nsh
 engine/.venv/
 engine/build/
 engine/dist/
+
+# Installer work files (build-installer.bat)
+dist-installer/

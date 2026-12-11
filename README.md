@@ -20,14 +20,36 @@ The Bingo Blackout sidebar:
 
 ## 1. Installing and starting the app
 
-The app needs no installation and no internet connection. Choose **one** of these:
+The app needs no internet connection. Choose **one** of these three Windows versions. They are the same app and use the same data folders.
 
+### Windows installer (recommended for most PCs)
+File: **`PHASES_CHRISTMAS_APP-2.2.0-Setup.exe`** (about 135 MB).
+
+1. Double-click the Setup file.
+   - If Windows SmartScreen says *"Windows protected your PC"*, click **More info → Run anyway**. The app is not code-signed.
+2. No administrator password is needed. The app is installed for the current Windows user only, in `%LOCALAPPDATA%\Programs\PHASES_CHRISTMAS_APP`.
+3. On the last page:
+   - leave **Run PHASES CHRISTMAS APP** ticked to start it straight away;
+   - tick or untick **Create a desktop shortcut**, as you prefer.
+4. Click **Finish**.
+
+After that:
+* **Start the app:** Start menu → **PHASES CHRISTMAS APP**, or the desktop shortcut. It starts in about half a second.
+* **Sample files:** the sample card PDFs and the sample results reports are in the `samples` folder inside the install folder.
+* **Update:** run a newer Setup file. It installs over the old version and keeps your data.
+* **Uninstall:** **Settings → Apps → Installed apps → PHASES CHRISTMAS APP 2.2.0 → Uninstall**. This removes the program, the Start menu shortcut and the desktop shortcut.
+  - Your music library, games, card projects and templates in `%APPDATA%` are **kept**. To remove them as well, delete the two folders listed under *Your existing data is kept* below.
+* **If the app is open during an install or uninstall:** Setup closes it first. It only closes the copy that runs from the install folder. A portable or zip copy that is running elsewhere is left alone.
+* **Silent install (for IT use):** `PHASES_CHRISTMAS_APP-2.2.0-Setup.exe /S` installs with no questions. Add `/DESKTOP` to create the desktop shortcut as well. To uninstall silently, run `"Uninstall PHASES_CHRISTMAS_APP.exe" /S` in the install folder.
+
+### Portable versions (no installation)
 * **`PHASES_CHRISTMAS_APP.exe`** is a single file. Copy it anywhere and double-click it.
   - Each start takes about 8–10 seconds, because the file first unpacks itself to a temporary folder.
 * **`PHASES_CHRISTMAS_APP-2.2.0-win-x64.zip`** is the folder version. It starts in under a second, so it is recommended for the party PC.
   1. Unzip it, for example to `C:\PHASES_CHRISTMAS_APP\`.
   2. Double-click `PHASES_CHRISTMAS_APP.exe` inside the folder.
   3. Optional: right-click the exe and choose **Show more options → Send to → Desktop (create shortcut)**.
+* Both are good for a USB stick, or for a PC where you cannot install programs.
 
 If Windows SmartScreen says *"Windows protected your PC"*, click **More info → Run anyway**. The app is not code-signed.
 
@@ -226,7 +248,9 @@ PHASES_CHRISTMAS_APP/
 ├─ tests/results_test.js calculation tests for the round results (hand-worked cases + 400-card round)
 ├─ android-app/          Android version (see android-app/README.md)
 ├─ build/icon.png/.ico   app icon
+├─ build/installer.nsh   Windows installer options (per-user, desktop-shortcut tick box, safe app-closing)
 ├─ build.bat             builds everything
+├─ build-installer.bat   makes the Windows Setup.exe from the folder version
 └─ package.json          version, product name, electron-builder settings
 ```
 
@@ -253,7 +277,18 @@ The results are saved in `dist\`.
 
 To run from source without building, first create the Python environment (step 1 of `build.bat`), then run `npm start`.
 
-`build.bat` only replaces the Windows files in `dist\` (other files there, such as the APK, are kept). The Android APK is built with `android-app\build-apk.bat`. See `android-app\README.md`.
+`build.bat` only replaces the Windows files in `dist\` (other files there, such as the APK, are kept).
+
+**Windows installer.** After `build.bat`, run:
+```
+build-installer.bat
+```
+* It packs the existing folder version (`dist\PHASES_CHRISTMAS_APP-2.2.0-win-x64`) plus `dist\sample_pdfs` and `dist\sample_results` into `dist\PHASES_CHRISTMAS_APP-2.2.0-Setup.exe`.
+* It reads the folder version but never changes it. The portable exe and the zip are not touched either.
+* Work files go to `dist-installer\`, which can be deleted afterwards.
+* The installer settings are in `package.json` (`build.nsis`) and `build\installer.nsh`.
+
+The Android APK is built with `android-app\build-apk.bat`. See `android-app\README.md`.
 
 ### Tests
 | Command | What it checks |
